@@ -596,5 +596,9 @@
   "Recitations/muhammad-jibreel/audio.json": {"blob": "c067f25f0a17c8d6eff5d010f06fb750aa56bcbc", "fp": "7d0e1bf7"},
   "Recitations/muhammad-jibreel/segments.json": {"blob": "097564636b954c2c95916bbba41a6513f961e710", "fp": "8a9f4361"},
   "Recitations/raad-al-kurdi/audio.json": {"blob": "71c28a8f0ff7ecec38993854d92ab7b8ae199dba", "fp": "29c58025"},
-  "Recitations/raad-al-kurdi/segments.json": {"blob": "5b12222057cd7b17f1a9f5cb2017581ea989cf6c", "fp": "a5ebd064"}
+  "Recitations/raad-al-kurdi/segments.json": {"blob": "5b12222057cd7b17f1a9f5cb2017581ea989cf6c", "fp": "a5ebd064"},
+  "Recitations/shuraim/audio.json": {"blob": "82fd1e4d31df974db7fdff9d6ee0e6294b00063e", "fp": "f9b1b5a6"},
+  "Recitations/shuraim/segments.json": {"blob": "368f4d2b9df071f9aa2b752e1ffd1640ead2b904", "fp": "d99a861e"},
+  "Recitations/tunaiji/audio.json": {"blob": "1cee849dcbb5d861376452029ef579842788d9f5", "fp": "c1934268"},
+  "Recitations/tunaiji/segments.json": {"blob": "4721ab59c35bd3d6b5610c5c6f1127d3936db1d1", "fp": "21691e48"}
 }
