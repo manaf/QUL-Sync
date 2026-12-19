@@ -1,9 +1,19 @@
 {
-  "last_change_log": 33,
+  "last_change_log": 37,
   "ignored_tafsir_ids": [
     41
   ],
-  "pending_new": {},
+  "pending_new": {
+    "573": {
+      "qul_id": 573,
+      "name": "Tafsir Al Jalalayn - English",
+      "language": "English",
+      "repo": "Tafseer-English",
+      "slug": "al-jalalayn-english",
+      "branch": "qul/new-tafsir-573",
+      "pr": "https://github.com/manaf/Tafseer-English/pull/2"
+    }
+  },
   "seen_recitation_ids": [
     102,
     103,
@@ -134,8 +144,11 @@
     530,
     562,
     567,
-    572
+    572,
+    406,
+    461,
+    411
   ],
   "heartbeat": "2026-12",
-  "last_checked_at": "2026-12-19T07:46:31Z"
+  "last_checked_at": "2026-12-19T08:52:50Z"
 }
