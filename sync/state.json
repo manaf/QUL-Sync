@@ -3,17 +3,7 @@
   "ignored_tafsir_ids": [
     41
   ],
-  "pending_new": {
-    "573": {
-      "qul_id": 573,
-      "name": "Tafsir Al Jalalayn - English",
-      "language": "English",
-      "repo": "Tafseer-English",
-      "slug": "al-jalalayn-english",
-      "branch": "qul/new-tafsir-573",
-      "pr": "https://github.com/manaf/Tafseer-English/pull/2"
-    }
-  },
+  "pending_new": {},
   "seen_recitation_ids": [
     102,
     103,

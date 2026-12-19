@@ -443,6 +443,12 @@
         "name": "English Al-Mukhtasar",
         "slug": "english-al-mukhtasar",
         "repo": "Tafseer-English"
+      },
+      {
+        "qul_id": 573,
+        "name": "Tafsir Al Jalalayn - English",
+        "slug": "al-jalalayn-english",
+        "repo": "Tafseer-English"
       }
     ]
   },
