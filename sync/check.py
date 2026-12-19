@@ -24,7 +24,7 @@ import unicodedata
 import re
 from datetime import date, datetime, timezone
 
-from common import CONFIG, OWNER, GitHub, Qul, QulTokenExpired, load, save, env, strip_tags
+from common import CONFIG, OWNER, GitHub, Qul, QulSiteChanged, QulTokenExpired, load, save, env, strip_tags
 from convert import (coverage, compare_recitation, compare_tafseer, juz_of, surah_recitation_files,
                      tafseer_files, ayah_recitation_files, word_changes)
 
@@ -86,7 +86,7 @@ def changes_table(changes):
 
 
 def log_block(logs):
-    return '\n'.join(f'> **{l["title"]}** ({l["date"]}) — {l["text"]} [QUL change log #{l["id"]}](https://qul.tarteel.ai/change_logs/{l["id"]})'
+    return '\n'.join(f'> **{l["title"]}** ({l["date"]}) — {l["text"]} [QUL change log #{l["id"]}](https://qul.tarteel.ai/changelog/{l["id"]})'
                      for l in logs)
 
 
@@ -147,7 +147,7 @@ def recitation_update(gh, qul, report, rid, rec, logs, dry):
         # Our copy holds our own timings for this reciter: a pull request
         # would replace them with QUL's, so only report it, to compare by hand.
         report.add(CUSTOM, f'{name} — **{logs[0]["title"]}** ([change log #{logs[0]["id"]}]'
-                           f'(https://qul.tarteel.ai/change_logs/{logs[0]["id"]})): QUL\'s version differs in '
+                           f'(https://qul.tarteel.ai/changelog/{logs[0]["id"]})): QUL\'s version differs in '
                            f'{len(changes)} file(s), e.g. {", ".join(f"`{n}`" for n, _ in changes[:5])}. '
                            f'Our copy has our own timings ({rec["custom"]}), so no pull request was opened.')
         return
@@ -313,12 +313,12 @@ def main():
                 if f'{kind}/{rid}' in CONFIG['bundled_in_app']:
                     report.add('Built into the app (needs an app update)',
                                f'{CONFIG["bundled_in_app"][f"{kind}/{rid}"]}: **{group[0]["title"]}** — '
-                               f'[change log #{group[0]["id"]}](https://qul.tarteel.ai/change_logs/{group[0]["id"]})')
+                               f'[change log #{group[0]["id"]}](https://qul.tarteel.ai/changelog/{group[0]["id"]})')
                 if kind == 'tafsir' and rid.isdigit() and int(rid) in by_id:
                     tafseer_update(gh, qul, report, by_id[int(rid)], group, dry)
                 elif kind == 'recitation' and rid in reciters:
                     recitation_update(gh, qul, report, rid, reciters[rid], group, dry)
-            except QulTokenExpired:
+            except (QulTokenExpired, QulSiteChanged):
                 raise
             except Exception as e:
                 failed_ids += [l['id'] for l in group]
@@ -333,7 +333,7 @@ def main():
             name = item['name']
             try:
                 new_tafseer(gh, qul, report, state, rid, name, item['tags'], repos, dry)
-            except QulTokenExpired:
+            except (QulTokenExpired, QulSiteChanged):
                 raise
             except Exception as e:
                 report.errors.append(f'new tafseer {name} (QUL id {rid}): {e}')

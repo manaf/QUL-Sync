@@ -203,79 +203,156 @@ class QulTokenExpired(Exception):
     pass
 
 
+class QulSiteChanged(Exception):
+    """QUL's pages no longer look the way this reader expects."""
+
+
 class Qul:
-    """qul.tarteel.ai pages. Listings and change logs are public; file
-    downloads need the remember_user_token cookie of a signed-in user."""
+    """qul.tarteel.ai. Since December 2026 every page carries its data as
+    JSON in <script data-page="app"> (an Inertia app), and resource links
+    use names (/resources/tafsir/tafsir-ibn-kathir-english); the old number
+    links (/resources/tafsir/35) redirect to them. Listings and the change
+    log are public; file downloads need the remember_user_token cookie of
+    a signed-in user."""
 
     def __init__(self, remember_token=None):
         self.cookie = ''
+        self.signed_in = False
         if remember_token:
             self.cookie = f'remember_user_token={remember_token}'
             _, _, headers = self._get('/resources/tafsir', raw=True)
             for sc in headers.get_all('Set-Cookie') or []:
-                m = re.match(r'(_quran_com-community_session=[^;]+)', sc)
-                if m:
+                m = re.match(r'([^=;\s]+=[^;]*)', sc)
+                if m and not m.group(1).startswith('remember_user_token='):
                     self.cookie += '; ' + m.group(1)
 
     def _get(self, path, raw=False):
         time.sleep(1)  # one request a second: be a light client
-        status, body, headers = request(QUL + path, headers={'Cookie': self.cookie} if self.cookie else None)
+        url = path if path.startswith('http') else QUL + path
+        status, body, headers = request(url, headers={'Cookie': self.cookie} if self.cookie else None)
         return (status, body, headers) if raw else body.decode('utf-8', 'replace')
+
+    def page(self, path):
+        """The data (`props`) of one QUL page."""
+        text = self._get(path)
+        m = re.search(r'<script data-page="app" type="application/json">(.*?)</script>', text, re.S)
+        if not m:
+            raise QulSiteChanged(f'{QUL}{path} has no page data any more: QUL changed its website, '
+                                 f'the reader in sync/common.py needs updating.')
+        return json.loads(m.group(1))['props']
+
+    @staticmethod
+    def _need(props, key, path):
+        if key not in props:
+            raise QulSiteChanged(f'{QUL}{path}: the page data has no "{key}" any more: QUL changed its website, '
+                                 f'the reader in sync/common.py needs updating.')
+        return props[key]
+
+    def resource(self, kind, rid):
+        """A resource page's data. `rid` is its number or its name."""
+        path = f'/resources/{kind}/{rid}'
+        return self.page(path), path
 
     def change_logs(self, after_id):
         """Change log entries newer than `after_id`, newest first:
-        [{id, date, title, text, kind, resource_id, resource_name}]."""
-        out = []
-        for page in range(1, 50):
-            text = self._get(f'/change_logs?page={page}')
-            arts = re.findall(r'<article.*?</article>', text, re.S)
-            if not arts:
-                break
-            for a in arts:
-                log = re.search(r'href="/change_logs/(\d+)"', a)
-                if not log:
-                    continue
-                lid = int(log.group(1))
+        [{id, date, title, text, kind, resource_id, resource_name}].
+        resource_id is QUL's number for the resource (as a string)."""
+        out, ids = [], {}
+        for n in range(1, 50):
+            path = f'/changelog?page={n}'
+            props = self.page(path)
+            entries = self._need(props, 'entries', path)
+            if n == 1 and not entries:
+                raise QulSiteChanged(f'{QUL}{path} lists no entries: QUL changed its website, '
+                                     f'the reader in sync/common.py needs updating.')
+            for e in entries:
+                lid = int(e['id'])
                 if lid <= after_id:
                     return out
-                res = re.search(r'href="/resources/([a-z_-]+)/([^"/]+)"[^>]*>([^<]*)<', a)
-                title = re.search(r'<h2[^>]*>(.*?)</h2>', a, re.S)
-                date = re.search(r'<span>([A-Z][a-z]+ \d{1,2}, \d{4}[^<]*)</span>', a)
-                desc = re.search(r'trix-content[^>]*>(.*?)</div>', a, re.S)
+                res = e.get('resource') or {}
+                m = re.match(r'/resources/([a-z_-]+)/([^/?#]+)', res.get('path') or '')
+                kind, rid = (m.group(1), m.group(2)) if m else ('', '')
+                if rid and not rid.isdigit():
+                    if (kind, rid) not in ids:
+                        ids[(kind, rid)] = str(self.resource(kind, rid)[0]['resource']['id'])
+                    rid = ids[(kind, rid)]
                 out.append({
                     'id': lid,
-                    'date': date.group(1).strip() if date else '',
-                    'title': strip_tags(title.group(1)) if title else '',
-                    'text': strip_tags(desc.group(1)) if desc else '',
-                    'kind': res.group(1) if res else '',
-                    'resource_id': res.group(2) if res else '',
-                    'resource_name': html.unescape(res.group(3)).strip() if res else '',
+                    'date': e.get('date') or '',
+                    'title': strip_tags(e.get('title') or ''),
+                    'text': strip_tags(e.get('excerpt') or ''),
+                    'kind': kind,
+                    'resource_id': rid,
+                    'resource_name': (res.get('name') or '').strip(),
                 })
+            if n >= int(props.get('pages') or 1):
+                break
         return out
 
     def listing(self, kind):
-        """{resource id: {name, tags}} from /resources/<kind> (tafsir,
-        recitation). `tags` are the labels on the resource's card — for a
-        tafseer, one of them is its language."""
-        text = self._get(f'/resources/{kind}')
+        """{resource number: {name, tags, slug}} from /resources/<kind> (tafsir,
+        recitation), all pages. `tags` holds the resource's language."""
         items = {}
-        for m in re.finditer(rf'href="/resources/{kind}/(\d+)"[^>]*>(.*?)</a>', text, re.S):
-            rid, name = m.group(1), strip_tags(m.group(2))
-            if name and rid not in items:
-                window = text[m.end():m.end() + 4000]
-                tags = [html.unescape(t).strip() for t in re.findall(r'title="About ([^"]+)"', window)]
-                items[rid] = {'name': name, 'tags': tags}
+        for n in range(1, 100):
+            path = f'/resources/{kind}?page={n}'
+            props = self.page(path)
+            for r in self._need(props, 'resources', path):
+                items[str(r['id'])] = {'name': (r.get('name') or '').strip(), 'slug': r.get('toParam'),
+                                       'tags': [r['language']] if r.get('language') else []}
+            if n >= int((props.get('search') or {}).get('pages') or 1):
+                break
+        total = props.get('total')
+        if not items or (total and len(items) < int(total)):
+            raise QulSiteChanged(f'{QUL}/resources/{kind}: read {len(items)} of {total} resources: QUL changed '
+                                 f'its website, the reader in sync/common.py needs updating.')
         return items
 
     def download(self, kind, rid) -> dict:
-        """{file name: bytes} from a resource's JSON download (a zip)."""
-        text = self._get(f'/resources/{kind}/{rid}')
-        m = re.search(rf'href="(/resources/{kind}/[a-f0-9]{{32}}/download[^"]*)"[^>]*>\s*Download json', text)
-        if not m:
-            raise QulTokenExpired('No download link on the resource page: the QUL login token has expired.')
-        _, body, _ = self._get(m.group(1), raw=True)
+        """{file name: bytes} from a resource's JSON download (a zip).
+        The page's Download link (/resources/<kind>/<name>/download/<file
+        id>) answers a signed-in user with a redirect to the zip on QUL's
+        file server; the cookie is not sent there."""
+        props, path = self.resource(kind, rid)
+        if not (props.get('auth') or {}).get('user'):
+            raise QulTokenExpired('QUL does not see a signed-in user: the QUL login token has expired.')
+        url = json_download_url(props, kind)
+        if not url:
+            raise QulSiteChanged(f'{QUL}{path}: signed in, but no JSON file to download: QUL changed its '
+                                 f'website, the reader in sync/common.py needs updating.')
+        time.sleep(1)
+        location = redirect_target(QUL + url, {'Cookie': self.cookie})
+        if not location or '/users/sign_in' in location:
+            raise QulTokenExpired('QUL did not hand out the file: the QUL login token has expired.')
+        _, body, _ = request(urllib.parse.urljoin(QUL + url, location))
         z = zipfile.ZipFile(io.BytesIO(body))
         return {i.filename.rsplit('/', 1)[-1]: z.read(i) for i in z.infolist() if not i.is_dir()}
+
+
+def json_download_url(props, kind):
+    """The JSON file's Download link on a resource page."""
+    res = props.get('resource') or {}
+    files = [f for f in props.get('files') or [] if f.get('format') == 'json' or f.get('name') == 'json']
+    if not files or not res.get('toParam'):
+        return None
+    return f'/resources/{kind}/{res["toParam"]}/download/{files[0]["id"]}'
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def redirect_target(url, headers):
+    """Where `url` redirects to (its Location), without following it."""
+    opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=SSL))
+    req = urllib.request.Request(url, headers={'User-Agent': UA, **headers})
+    try:
+        with opener.open(req, timeout=60) as r:
+            return None  # 200: no redirect, no file
+    except urllib.error.HTTPError as e:
+        if e.code in (301, 302, 303, 307, 308):
+            return e.headers.get('Location')
+        raise HttpError(e.code, url, e.read())
 
 
 def strip_tags(s):
