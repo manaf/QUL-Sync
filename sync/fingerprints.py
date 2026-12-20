@@ -22,6 +22,7 @@ import sys
 from datetime import date, datetime, timezone
 
 from common import CONFIG, OWNER, GitHub, load, save, env, purge_jsdelivr
+from quranenc import readme_versions
 
 REPOS = CONFIG['repos']
 LANGS = load('lang_table.json')
@@ -63,7 +64,8 @@ def tafseer_entry(t, fps):
     base = f'https://cdn.jsdelivr.net/gh/{OWNER}/{t["repo"]}@main/{t["slug"]}/{{juz}}.json'
     raw = f'https://raw.githubusercontent.com/{OWNER}/{t["repo"]}/main/{t["slug"]}/{{juz}}.json'
     return {'qul_id': t['qul_id'], 'slug': t['slug'], 'name': t['name'], 'repo': t['repo'],
-            'juz_url': base, 'juz_url_fallback': raw, 'juz_fp': fps}
+            'juz_url': base, 'juz_url_fallback': raw, 'juz_fp': fps,
+            'source': 'Quranic Universal Library (QUL)', 'source_url': f'https://qul.tarteel.ai/resources/tafsir/{t["qul_id"]}'}
 
 
 def sync_tafseer(gh, notes, dry):
@@ -96,6 +98,18 @@ def sync_tafseer(gh, notes, dry):
             if None in fps:
                 raise RuntimeError(f'{t["repo"]}/{t["slug"]}: a juz file is missing on GitHub')
             t['juz_fp'] = fps
+    # The app shows each item's source and, for QuranEnc, its version (their
+    # terms): the version is the Version column of the repo README on main.
+    readmes = {}
+    for lang in new['languages'].values():
+        for t in lang['tafsirs']:
+            if t.get('source') != 'QuranEnc.com' or '/browse/' not in t.get('source_url', ''):
+                continue
+            if t['repo'] not in readmes:
+                readmes[t['repo']] = readme_versions(gh.raw(t['repo'], gh.head(t['repo']), 'README.md').decode('utf-8'))
+            v = readmes[t['repo']].get(t['source_url'].rsplit('/', 1)[1])
+            if v and re.fullmatch(r'\d+(\.\d+)+', v):
+                t['version'] = v
     for rid in promoted:
         p = pending[rid]
         meta = LANGS.get(p['language'])
