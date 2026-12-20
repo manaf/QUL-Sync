@@ -3,14 +3,15 @@
 Keeps the Tahfeez Al Quran app's data in step with the
 [Quranic Universal Library (QUL)](https://qul.tarteel.ai): when QUL corrects
 or adds a tafseer, or fixes a reciter's timings, a pull request with an
-ayah-by-ayah report appears in the matching data repo. Nothing reaches
-phones until the owner merges it.
+ayah-by-ayah report appears in the matching data repo. The same check keeps
+the translations taken from [QuranEnc.com](https://quranenc.com) at their
+latest version. Nothing reaches phones until the owner merges it.
 
 ## The two jobs
 
 | Job | When | What it does |
 |---|---|---|
-| **QUL check** (`sync/check.py`) | twice a day, 06:07 and 18:07 Gulf time (02:07 / 14:07 UTC) | Reads QUL's [change log](https://qul.tarteel.ai/changelog) down to the last entry it saw. For each change to a tafseer or reciter the app uses: downloads it, converts it to our file format and compares it **by text** with our copy. Real differences → a pull request in that data repo (an open one is updated). New QUL tafseers → a pull request (a new language goes into `Tafseer-Additional`; empty ones are skipped). New reciters and changes to resources built into the app (fonts, page layout, word data, the bundled Jalalayn) are reported only. Opens one summary issue here, which emails the owner. |
+| **QUL check** (`sync/check.py`) | twice a day, 06:07 and 18:07 Gulf time (02:07 / 14:07 UTC) | Reads QUL's [change log](https://qul.tarteel.ai/changelog) down to the last entry it saw. For each change to a tafseer or reciter the app uses: downloads it, converts it to our file format and compares it **by text** with our copy. Real differences → a pull request in that data repo (an open one is updated). New QUL tafseers → a pull request (a new language goes into `Tafseer-Additional`; empty ones are skipped). New reciters and changes to resources built into the app (fonts, page layout, word data, the bundled Jalalayn) are reported only. Then the **QuranEnc check** (`sync/quranenc.py`, items listed under `quranenc` in `sync/config.json`): compares QuranEnc's version of each translation with the Version column of its data repo's README. A new version with changed words → one pull request per repo (branch `quranenc/updates`) with the changed juz and README rows; a new version with the same words → only the README's version number is updated on main. Opens one summary issue here, which emails the owner. |
 | **Fingerprint sync** (`sync/fingerprints.py`) | hourly | Keeps the per-file fingerprints in `Tafseer-Index/languages.json` (`juz_fp`) and `Recitation-Index/reciters.json` (`files`) in step with the data repos — whatever changed them — and clears the jsDelivr cache. Phones re-download only files whose fingerprint changed. Also publishes merged new tafseers. |
 
 Both can be started by hand: **Actions → (job) → Run workflow**.
@@ -21,7 +22,8 @@ GitHub fires only some scheduled runs in this repo (measured Nov 2026: about 1 i
 
 1. GitHub emails you about the summary issue here ("QUL check …").
 2. Open the pull request linked in it. It shows what changed per ayah
-   (~~removed~~ **added**) and links QUL's change log entry.
+   (~~removed~~ **added**) and links QUL's change log entry (or, for
+   QuranEnc, the old and new version numbers).
 3. **Merge** to publish (phones get it within about an hour, next time the
    app opens), or **Close** to reject. A rejected new tafseer is not
    proposed again.
@@ -31,7 +33,7 @@ GitHub fires only some scheduled runs in this repo (measured Nov 2026: about 1 i
 | Secret | What | Renew |
 |---|---|---|
 | `QUL_TOKEN` | Value of the `remember_user_token` cookie after signing in at qul.tarteel.ai with "Remember me" ticked (DevTools → Application → Cookies). | About monthly — the QUL check fails with "QUL login token has expired" and GitHub emails you. |
-| `DATA_TOKEN` | Fine-grained personal access token with **only** the data repos (`Tafseer-*`, `Tahfeez-Quran-Tafseer`, `Recitations`, `Recitation-Index`, `Tafseer-Additional`) and **Contents: read and write**, **Pull requests: read and write**. No admin rights, no other repos. | Before it expires (GitHub emails a week ahead): Settings → Developer settings → Fine-grained tokens → Regenerate, then paste the new value here. |
+| `DATA_TOKEN` | Fine-grained personal access token with **only** the data repos (`Tafseer-*`, `Tahfeez-Quran-Tafseer`, `Recitations`, `Recitation-Index`, `Tafseer-Additional`, `Tafseer-Additional-2`, `Tafseer-Additional-3`) and **Contents: read and write**, **Pull requests: read and write**. No admin rights, no other repos. | Before it expires (GitHub emails a week ahead): Settings → Developer settings → Fine-grained tokens → Regenerate, then paste the new value here. |
 
 ## Dry run → live
 
@@ -72,3 +74,12 @@ DATA_TOKEN=$(gh auth token) python3 fingerprints.py --local --dry-run
 
 `--local` prints the report instead of opening an issue and doesn't save
 state. Standard library only (Python 3.9+).
+
+## QuranEnc terms
+
+QuranEnc lets apps re-publish its translations if the text is not modified,
+QuranEnc is cited, the version number is mentioned, and each translation is
+kept at the latest version. The README of each `Tafseer-Additional*` repo
+lists every item with its version; the daily check keeps that column and the
+text in step. An item marked `"untracked"` in `sync/config.json` is skipped
+(the reason is written there).

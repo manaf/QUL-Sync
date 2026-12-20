@@ -25,6 +25,7 @@ import re
 from datetime import date, datetime, timezone
 
 from common import CONFIG, OWNER, GitHub, Qul, QulSiteChanged, QulTokenExpired, load, save, env, strip_tags
+import quranenc
 from convert import (coverage, compare_recitation, compare_tafseer, juz_of, surah_recitation_files,
                      tafseer_files, ayah_recitation_files, word_changes)
 
@@ -56,7 +57,7 @@ class Report:
     def markdown(self):
         order = ['Ready for your review', 'Would open a pull request (dry run)', CUSTOM, 'New tafseers',
                  'Built into the app (needs an app update)', 'New reciters on QUL (not added)',
-                 'Checked: no differences']
+                 'Waiting for the next run', 'Checked: no differences']
         out = []
         for sec in order:
             lines = [l for s, l in self.items if s == sec]
@@ -67,7 +68,7 @@ class Report:
         return '\n\n'.join(out)
 
     def worth_an_issue(self):
-        return self.errors or any(s != 'Checked: no differences' for s, _ in self.items)
+        return self.errors or any(s not in ('Checked: no differences', 'Waiting for the next run') for s, _ in self.items)
 
 
 def changes_table(changes):
@@ -359,6 +360,12 @@ def main():
         traceback.print_exc()
         newest = state['last_change_log']
         stopped = True
+
+    try:  # QuranEnc translations (sync/quranenc.py): independent of QUL
+        quranenc.check(gh, report, dry, changes_table)
+    except Exception as e:
+        report.errors.append(f'QuranEnc check stopped: {e}')
+        traceback.print_exc()
 
     if not stopped:
         # Read by the fingerprint sync's watchdog (alerts after 7 days).

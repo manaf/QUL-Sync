@@ -59,5 +59,260 @@
     "mushaf-layout/10": "QPC V2 15-line page layout (assets/data/madinah-v2)",
     "quran-script/312": "KFGQPC Hafs word-by-word text (assets/data/madinah-v2)",
     "tafsir/523": "Jalalayn — the copy built into the app (assets/tafseer/jalalayn)"
-  }
+  },
+  "quranenc": [
+    {
+      "key": "german_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "german-rowwad",
+      "language": "German"
+    },
+    {
+      "key": "dutch_center",
+      "repo": "Tafseer-Additional",
+      "slug": "dutch-rowwad",
+      "language": "Dutch"
+    },
+    {
+      "key": "swedish_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "swedish-rowwad",
+      "language": "Swedish"
+    },
+    {
+      "key": "portuguese_nasr",
+      "repo": "Tafseer-Additional",
+      "slug": "portuguese-helmi-nasr",
+      "language": "Portuguese"
+    },
+    {
+      "key": "greek_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "greek-rowwad",
+      "language": "Greek"
+    },
+    {
+      "key": "croatian_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "croatian-rowwad",
+      "language": "Croatian"
+    },
+    {
+      "key": "lithuanian_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "lithuanian-rowwad",
+      "language": "Lithuanian"
+    },
+    {
+      "key": "ukrainian_yakubovych",
+      "repo": "Tafseer-Additional",
+      "slug": "ukrainian-yakubovych",
+      "language": "Ukrainian"
+    },
+    {
+      "key": "georgian_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "georgian-rowwad",
+      "language": "Georgian"
+    },
+    {
+      "key": "swahili_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "swahili-rowwad",
+      "language": "Swahili"
+    },
+    {
+      "key": "hausa_gummi",
+      "repo": "Tafseer-Additional",
+      "slug": "hausa-gumi",
+      "language": "Hausa"
+    },
+    {
+      "key": "moore_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "moore-rowwad",
+      "language": "Mooré"
+    },
+    {
+      "key": "oromo_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "oromo-rowwad",
+      "language": "Oromo"
+    },
+    {
+      "key": "amharic_sadiq",
+      "repo": "Tafseer-Additional",
+      "slug": "amharic-sadiq",
+      "language": "Amharic"
+    },
+    {
+      "key": "malagasy_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "malagasy-rowwad",
+      "language": "Malagasy"
+    },
+    {
+      "key": "korean_hamid",
+      "repo": "Tafseer-Additional",
+      "slug": "korean-hamid-choi",
+      "language": "Korean"
+    },
+    {
+      "key": "kazakh_altai",
+      "repo": "Tafseer-Additional",
+      "slug": "kazakh-altai",
+      "language": "Kazakh"
+    },
+    {
+      "key": "tajik_arifi",
+      "repo": "Tafseer-Additional",
+      "slug": "tajik-rowwad",
+      "language": "Tajik"
+    },
+    {
+      "key": "tajik_khawaja",
+      "repo": "Tafseer-Additional",
+      "slug": "tajik-khoja-mirov",
+      "language": "Tajik"
+    },
+    {
+      "key": "gujarati_omari",
+      "repo": "Tafseer-Additional",
+      "slug": "gujarati-al-omari",
+      "language": "Gujarati"
+    },
+    {
+      "key": "kannada_hamza",
+      "repo": "Tafseer-Additional",
+      "slug": "kannada-hamza-butur",
+      "language": "Kannada"
+    },
+    {
+      "key": "kannada_bashir",
+      "repo": "Tafseer-Additional",
+      "slug": "kannada-bashir-misuri",
+      "language": "Kannada"
+    },
+    {
+      "key": "bisayan_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "bisaya-rowwad",
+      "language": "Bisaya"
+    },
+    {
+      "key": "maguindanao_rwwad",
+      "repo": "Tafseer-Additional",
+      "slug": "maguindanao-rowwad",
+      "language": "Maguindanao"
+    },
+    {
+      "key": "nepali_yaseer",
+      "repo": "Tafseer-Additional-2",
+      "slug": "nepali-bayan-maani",
+      "language": "Nepali"
+    },
+    {
+      "key": "afar_hamza",
+      "repo": "Tafseer-Additional-2",
+      "slug": "afar-hamza",
+      "language": "Afar"
+    },
+    {
+      "key": "asante_harun",
+      "repo": "Tafseer-Additional-2",
+      "slug": "akan-harun-ismail",
+      "language": "Akan"
+    },
+    {
+      "key": "ankobambara_foudi",
+      "repo": "Tafseer-Additional-2",
+      "slug": "nko-kante",
+      "language": "N'Ko"
+    },
+    {
+      "key": "ankobambara_dayyan",
+      "repo": "Tafseer-Additional-2",
+      "slug": "nko-baba-mamadi",
+      "language": "N'Ko"
+    },
+    {
+      "key": "bulgarian_translation",
+      "repo": "Tafseer-Additional-2",
+      "slug": "bulgarian-quranenc",
+      "language": "Bulgarian"
+    },
+    {
+      "key": "catalan_garcia",
+      "repo": "Tafseer-Additional-2",
+      "slug": "catalan-team",
+      "language": "Catalan"
+    },
+    {
+      "key": "dagbani_ghatubo",
+      "repo": "Tafseer-Additional-2",
+      "slug": "dagbani-ghutubo",
+      "language": "Dagbani"
+    },
+    {
+      "key": "dari_badkhashani",
+      "repo": "Tafseer-Additional-2",
+      "slug": "dari-badakhshani",
+      "language": "Dari"
+    },
+    {
+      "key": "kinyarwanda_assoc",
+      "repo": "Tafseer-Additional-2",
+      "slug": "kinyarwanda-association",
+      "language": "Kinyarwanda"
+    },
+    {
+      "key": "ikirundi_gehiti",
+      "repo": "Tafseer-Additional-2",
+      "slug": "kirundi-gahiti",
+      "language": "Kirundi"
+    },
+    {
+      "key": "lingala_zakaria",
+      "repo": "Tafseer-Additional-2",
+      "slug": "lingala-balangogo",
+      "language": "Lingala"
+    },
+    {
+      "key": "macedonian_group",
+      "repo": "Tafseer-Additional-2",
+      "slug": "macedonian-scholars",
+      "language": "Macedonian"
+    },
+    {
+      "key": "malay_basumayyah",
+      "repo": "Tafseer-Additional-2",
+      "slug": "malay-basmeih",
+      "language": "Malay",
+      "untracked": "2026-12-20: QuranEnc no longer lists it (browse page 404, /translations/updates says \"Invalid translation id\"), though its API still serves the text. To ask QuranEnc; until then not checked."
+    },
+    {
+      "key": "punjabi_arif",
+      "repo": "Tafseer-Additional-2",
+      "slug": "punjabi-arif-haleem",
+      "language": "Punjabi"
+    },
+    {
+      "key": "romanian_project",
+      "repo": "Tafseer-Additional-2",
+      "slug": "romanian-islam4ro",
+      "language": "Romanian"
+    },
+    {
+      "key": "somali_yacob",
+      "repo": "Tafseer-Additional-2",
+      "slug": "somali-yaqoub",
+      "language": "Somali"
+    },
+    {
+      "key": "yoruba_mikail",
+      "repo": "Tafseer-Additional-2",
+      "slug": "yoruba-mikail",
+      "language": "Yoruba"
+    }
+  ]
 }
