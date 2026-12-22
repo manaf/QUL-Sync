@@ -18,6 +18,12 @@ Daily, from check.py:
      (the app never reads READMEs). Text changed → one pull request per
      repo (branch quranenc/updates) with the changed juz files and the
      README rows; it is only touched again when its content would change.
+  4. Names and removals (check_listing): each item's QuranEnc page, in the
+     translation's own language where QuranEnc has that interface, else in
+     English. A title that differs from the name in Tafseer-Index replaces
+     it there (one commit on main; the app reads the index). A page that is
+     gone (QuranEnc withdrew it: only what its website lists may be shown)
+     is only reported: removing a translation is decided by hand.
 """
 import hashlib
 import html
@@ -35,7 +41,10 @@ from common import CONFIG, OWNER, HttpError, compact, request
 from convert import compare_tafseer, juz_of
 
 API = 'https://quranenc.com/api/v1'
+SITE = 'https://quranenc.com'
 BRANCH = 'quranenc/updates'
+LISTING = 'QuranEnc: withdrawn translations (decide by hand)'
+RENAMED = 'QuranEnc: names updated'
 
 
 def _get_json(url):
@@ -286,3 +295,81 @@ def check_repo(gh, report, dry, changes_table, repo, its, current, budget):
     gh.commit_files(repo, BRANCH, files, title)
     pr, created = gh.open_or_update_pr(repo, BRANCH, title, body)
     report.add('Ready for your review', f'[{title}]({pr["html_url"]}) — {summary}' + ('' if created else ' (updated)'))
+
+
+# ─── 4. Names and removals ───────────────────────────────────────────
+
+def _page_title(page):
+    """The translation's title on its QuranEnc page (the first heading)."""
+    m = re.search(r'<h[12][^>]*>(.*?)</h[12]>', page, re.S)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip() if m else ''
+
+
+def check_listing(gh, report, dry=False):
+    """Follow QuranEnc's names and warn when a translation leaves its
+    website (Abdullah Radman, 2026-12-22: show the name as published, in
+    the translation's language where QuranEnc has that interface, else
+    English; only what the website lists may be shown)."""
+    items = [i for i in CONFIG.get('quranenc') or [] if not i.get('untracked')]
+    if not items:
+        return
+    index_text = gh.raw('Tafseer-Index', gh.head('Tafseer-Index'), 'languages.json').decode('utf-8')
+    index = json.loads(index_text)
+    renames = []
+    ours = {(t['repo'], t['slug']): (code, t['name'])
+            for code, lang in index['languages'].items() for t in lang['tafsirs']}
+    home = request(f'{SITE}/en/home')[1].decode('utf-8', 'ignore')
+    interfaces = set(re.findall(r'quranenc\.com/([a-z]{2,3})/home', home))
+    for it in items:
+        key = it['key']
+        code, name = ours.get((it['repo'], it['slug']), (None, None))
+        if code is None:
+            continue  # not in our index (any more)
+        # A translation page links to its surahs (browse/<key>/1); a missing
+        # one gives 404 or a redirect to the home page. Some interfaces
+        # (e.g. Dari) redirect even for listed translations: then English.
+        page, url = '', ''
+        for loc in dict.fromkeys([code if code in interfaces else 'en', 'en']):
+            url = f'{SITE}/{loc}/browse/{key}'
+            time.sleep(1)  # one request a second: be a light client
+            try:
+                body = request(url)[1].decode('utf-8', 'ignore')
+            except HttpError as e:
+                if e.status != 404:
+                    raise
+                continue
+            if f'browse/{key}/1' in body:
+                page = body
+                break
+        title = _page_title(page)
+        if not page:
+            report.add(LISTING, f'**{it["language"]}** `{key}` is no longer on QuranEnc\'s website ({url}). '
+                                f'Their terms allow only what the website lists: decide whether to remove it '
+                                f'(`{it["repo"]}/{it["slug"]}`).')
+        elif it.get('name_note'):
+            continue  # name agreed by hand (see the note in config.json)
+        elif title and title != name:
+            renames.append((it, name, title, url))
+    if not renames:
+        return
+    # Only the name lines change: the index has its own layout.
+    text, done = index_text, []
+    for it, old, new, url in renames:
+        line_old = f'"name": {json.dumps(old, ensure_ascii=False)}'
+        if text.count(line_old) != 1:
+            report.errors.append(f'QuranEnc `{it["key"]}`: could not rename "{old}" to "{new}" in Tafseer-Index '
+                                 f'(name found {text.count(line_old)} times) — change it by hand ({url}).')
+            continue
+        text = text.replace(line_old, f'"name": {json.dumps(new, ensure_ascii=False)}')
+        done.append((it, old, new))
+    if not done:
+        return
+    json.loads(text)  # still valid
+    if dry:
+        for it, old, new in done:
+            report.add(RENAMED, f'(dry run) **{it["language"]}**: "{old}" → "{new}"')
+        return
+    gh.put_file('Tafseer-Index', 'languages.json', text.encode('utf-8'),
+                'QuranEnc names: ' + ', '.join(it['language'] for it, _, _ in done))
+    for it, old, new in done:
+        report.add(RENAMED, f'**{it["language"]}**: "{old}" → "{new}" (Tafseer-Index; phones get it on their next app open)')

@@ -55,7 +55,7 @@ class Report:
         self.items.append((section, line))
 
     def markdown(self):
-        order = ['Ready for your review', 'Would open a pull request (dry run)', CUSTOM, 'New tafseers',
+        order = ['Ready for your review', 'Would open a pull request (dry run)', quranenc.LISTING, quranenc.RENAMED, CUSTOM, 'New tafseers',
                  'Built into the app (needs an app update)', 'New reciters on QUL (not added)',
                  'Waiting for the next run', 'Checked: no differences']
         out = []
@@ -363,6 +363,7 @@ def main():
 
     try:  # QuranEnc translations (sync/quranenc.py): independent of QUL
         quranenc.check(gh, report, dry, changes_table)
+        quranenc.check_listing(gh, report, dry)
     except Exception as e:
         report.errors.append(f'QuranEnc check stopped: {e}')
         traceback.print_exc()
