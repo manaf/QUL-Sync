@@ -209,8 +209,7 @@
       "key": "nepali_yaseer",
       "repo": "Tafseer-Additional-2",
       "slug": "nepali-bayan-maani",
-      "language": "Nepali",
-      "name_note": "2026-12-22: QuranEnc shows only an Arabic title for it, in every interface language; our name kept until QuranEnc publishes one in a language its readers use (asked)."
+      "language": "Nepali"
     },
     {
       "key": "afar_hamza",
@@ -246,8 +245,7 @@
       "key": "catalan_garcia",
       "repo": "Tafseer-Additional-2",
       "slug": "catalan-team",
-      "language": "Catalan",
-      "name_note": "2026-12-22: QuranEnc shows only an Arabic title for it, in every interface language; our name kept until QuranEnc publishes one in a language its readers use (asked)."
+      "language": "Catalan"
     },
     {
       "key": "dagbani_ghatubo",
